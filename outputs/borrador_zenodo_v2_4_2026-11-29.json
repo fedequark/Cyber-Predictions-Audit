@@ -1,0 +1,49 @@
+{
+  "proyecto": "Cyber Predictions Audit",
+  "version": "2.4",
+  "fecha_local": "2026-11-29",
+  "borrador": "https://zenodo.org/uploads/24661785",
+  "estado_zenodo": "published",
+  "fecha_publicacion": "2026-11-29",
+  "registro_publico": "https://zenodo.org/records/24661785",
+  "doi": "10.5281/zenodo.24661785",
+  "verificacion_publicacion": "El DOI redirigió al registro público con HTTP 200. La API pública de Zenodo confirmó el DOI, la versión 2.4, el estado publicado y la fecha de publicación.",
+  "doi_reservado": "10.5281/zenodo.24661785",
+  "manifiesto": "deposits/factual_v2_4/manifiesto_deposito.json",
+  "verificacion": "Tamaño y SHA-256 locales cotejados con el manifiesto. Tras recargar el borrador, Zenodo mostró tres cargas al 100 %, sus MD5 y ambas relaciones.",
+  "archivos": [
+    {
+      "archivo": "adenda_factual_v2_4_es.pdf",
+      "bytes": 114186,
+      "sha256_local": "4074A30A714D55430CCFA1C380B0C574E7DDBFBE9B96EC9402B5B7B8B0CA1AE7",
+      "md5_local": "29e39fb72c1295e9f9370aa9bd54f1e1",
+      "md5_zenodo": "29e39fb72c1295e9f9370aa9bd54f1e1"
+    },
+    {
+      "archivo": "adenda_factual_v2_4_en.pdf",
+      "bytes": 112558,
+      "sha256_local": "06208009C52D2CBB632B948FAACED581C98CBFF130E472F7BF5915D3AE517304",
+      "md5_local": "d02feb726888b50006b10ab89bb59747",
+      "md5_zenodo": "d02feb726888b50006b10ab89bb59747"
+    },
+    {
+      "archivo": "cyber_predictions_audit_factual_v2_4.zip",
+      "bytes": 251995,
+      "sha256_local": "5D25846849471B489A1AAE7CBE86AA6B95355E8FB0E4E78EC22840932C09F823",
+      "md5_local": "0742967d8ac767565e8e562eb6e11f25",
+      "md5_zenodo": "0742967d8ac767565e8e562eb6e11f25"
+    }
+  ],
+  "relaciones": [
+    {
+      "relacion": "IsSupplementTo",
+      "idioma": "es",
+      "doi": "10.5281/zenodo.23342918"
+    },
+    {
+      "relacion": "IsSupplementTo",
+      "idioma": "en",
+      "doi": "10.5281/zenodo.23341844"
+    }
+  ]
+}

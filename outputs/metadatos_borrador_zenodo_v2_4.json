@@ -1,0 +1,29 @@
+{
+  "status": "published",
+  "links": {
+    "self_html": "https://zenodo.org/records/24661785"
+  },
+  "metadata": {
+    "upload_type": "publication",
+    "publication_type": "preprint",
+    "title": "Cyber Predictions Audit v2.4 — Adenda factual retrospectiva / Retrospective factual addendum (2005–2018)",
+    "creators": [
+      {
+        "name": "Pacheco, Federico",
+        "affiliation": "Universidad Tecnológica Nacional",
+        "orcid": "0000-0002-2803-1162"
+      }
+    ],
+    "version": "2.4",
+    "doi": "10.5281/zenodo.24661785",
+    "publication_date": "2026-11-29",
+    "description": "<p>El preprint metodológico v2.0 conservó los resultados históricos. Esta adenda bilingüe v2.4 vuelve a las fuentes para documentar el desenlace de cada una de las 120 predicciones explícitas formuladas en 36 sesiones de conferencias de ciberseguridad entre 2005 y 2018. Se documentaron 50 cumplidas, 4 incumplidas, 66 indeterminadas y ninguna mixta. Entre las 54 predicciones con desenlace binario se cumplieron 50 (92,6 %). La cobertura binaria bajó de 89/120 en la adjudicación histórica a 54/120 en la revisión v2.4. El suplemento enlaza cada caso con su regla congelada y documenta las transiciones respecto del histórico, 22 reglas alternativas y las sensibilidades por sesión y por alcance de búsqueda. La réplica prospectiva de 2027 tiene un registro independiente.</p><p>The v2.0 methodological preprint retained the historical results. This bilingual v2.4 addendum revisits the sources to document the outcome of each of the 120 explicit predictions made during 36 cybersecurity conference sessions between 2005 and 2018. It documents 50 fulfilled, 4 unfulfilled, 66 indeterminate and no mixed outcomes. Of the 54 predictions with binary outcomes, 50 were fulfilled (92.6%). Binary outcome coverage fell from 89/120 in the historical adjudication to 54/120 in the v2.4 review. The reproducible supplement links each case to its frozen rule, reports transitions from historical outcomes and evaluates 22 alternative rules, session concentration and bibliographic search scope. The prospective 2027 replication is a separate study.</p><p>Licencias / Licensing: CC BY 4.0 para los aportes originales de investigación / for original research contributions. Código / Code: MIT. Las fuentes externas conservan sus derechos / External sources retain their original rights.</p>",
+    "keywords": ["cybersecurity", "forecasting", "retrospective audit", "conference research", "reproducibility"],
+    "access_right": "open",
+    "license": "cc-by-4.0",
+    "related_identifiers": [
+      {"identifier": "10.5281/zenodo.23342918", "relation": "isSupplementTo", "scheme": "doi"},
+      {"identifier": "10.5281/zenodo.23341844", "relation": "isSupplementTo", "scheme": "doi"}
+    ]
+  }
+}
