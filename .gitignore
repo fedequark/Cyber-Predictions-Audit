@@ -111,6 +111,7 @@ site/*
 !site/utilities.css
 !site/app.js
 !site/paper.html
+!site/paper-v1.6.html
 !site/appendix.html
 !site/404.html
 !site/document.js

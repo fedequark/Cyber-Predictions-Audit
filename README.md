@@ -4,14 +4,19 @@ Material de investigación para **“¿Acertaron los escenarios del futuro cyber
 
 - **Sitio público:** [cpa.federicopacheco.com](https://cpa.federicopacheco.com/)
 - **Alojamiento:** Cloudflare Pages (`cyber-predictions-audit`).
+- **Publicación vigente.** La adenda factual retrospectiva v2.4 se publicó el 29 de noviembre de 2026. El registro reúne las adendas en español e inglés y el suplemento reproducible. [DOI 10.5281/zenodo.24661785](https://doi.org/10.5281/zenodo.24661785) · [Registro público en Zenodo](https://zenodo.org/records/24661785)
 - **Análisis metodológico publicado:** v2.0 (13 de octubre de 2026), [español](https://doi.org/10.5281/zenodo.23342918) e [inglés](https://doi.org/10.5281/zenodo.23341844). Las versiones 1.5 y 1.6 se conservan como antecedentes.
 - **Estrategia editorial y de venues:** 1.7 (18 de septiembre de 2026)
 - **Propuesta RSAC vigente:** 2.0; contraste RSAC y otros venues: 1.9 (18 de septiembre de 2026)
 - **Estado académico:** resultados originales congelados; revisión focal del autor completada con apoyo de cuatro IAs; validación humana independiente pendiente. El sitio público enlaza la edición metodológica v2.0 y distingue sus resultados del corpus histórico.
-- **Citación:** `CITATION.cff` distingue el conjunto de datos histórico de las ediciones metodológicas con DOI.
+- **Citación.** `CITATION.cff` identifica el conjunto de datos histórico y contiene las referencias del preprint metodológico v2.0 y de la adenda factual v2.4.
 - **Licencias:** MIT para software; CC BY 4.0 para aportes originales de investigación y base de datos. Las citas literales y recursos de terceros quedan excluidos; ver `RIGHTS.md`.
 
-## Resultados principales
+## Resultados de la revisión factual v2.4
+
+De las 120 predicciones, 50 quedaron cumplidas, 4 incumplidas y 66 indeterminadas. Se cumplieron 50 de las 54 con desenlace binario (92,6 %). La cobertura binaria bajó de 89/120 en el histórico a 54/120 en la revisión. [Ficha de metadatos](outputs/metadatos_borrador_zenodo_v2_4.json) · [Comprobante de publicación](outputs/borrador_zenodo_v2_4_2026-11-29.json)
+
+## Resultados históricos
 
 - 120 predicciones con horizonte vencido.
 - 54 cumplidas, 35 incumplidas y 31 indeterminadas.

@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-message: "Esta cita identifica el conjunto de datos histórico. Para citar el análisis metodológico v2.0, utilice el DOI de la edición consultada que figura en references."
+message: "Esta cita identifica el conjunto de datos histórico. Las referencias incluyen los DOI de la adenda factual v2.4 y de las dos ediciones del preprint metodológico v2.0."
 title: "Cyber Predictions Audit: auditoría retrospectiva de predicciones explícitas en conferencias de ciberseguridad, 2005–2018"
 type: dataset
 authors:
@@ -10,6 +10,15 @@ date-released: 2026-09-18
 repository-code: "https://github.com/fedequark/Cyber-Predictions-Audit"
 url: "https://cpa.federicopacheco.com/"
 references:
+  - type: report
+    title: "Cyber Predictions Audit v2.4 — Adenda factual retrospectiva / Retrospective factual addendum (2005–2018)"
+    authors:
+      - family-names: Pacheco
+        given-names: Federico
+    version: "2.4"
+    date-released: 2026-11-29
+    doi: "10.5281/zenodo.24661785"
+    url: "https://zenodo.org/records/24661785"
   - type: report
     title: "De predicciones públicas a desenlaces auditables"
     authors:
