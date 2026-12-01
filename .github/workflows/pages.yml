@@ -1,0 +1,130 @@
+name: Publicar CPA en Pages
+
+on:
+  workflow_dispatch:
+    inputs:
+      approved_sha:
+        description: SHA completo de main aprobado para este envío
+        required: true
+        type: string
+      target:
+        description: Destino autorizado
+        required: true
+        type: choice
+        options:
+          - preview
+          - production
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cyber-predictions-audit-pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main' && github.repository == 'fedequark/Cyber-Predictions-Audit'
+    runs-on: ubuntu-24.04
+    environment: ${{ inputs.target == 'production' && 'pages-production' || 'pages-preview' }}
+    env:
+      APPROVED_SHA: ${{ inputs.approved_sha }}
+      TARGET: ${{ inputs.target }}
+      PROJECT: cyber-predictions-audit
+      WRANGLER_SEND_METRICS: 'false'
+    steps:
+      - name: Validar la autorización
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$APPROVED_SHA" =~ ^[0-9a-f]{40}$ && "$APPROVED_SHA" == "$GITHUB_SHA" ]]
+          [[ "$TARGET" == preview || "$TARGET" == production ]]
+
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '24.18.0'
+
+      - name: Construir desde el objeto Git y registrar las huellas
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$APPROVED_SHA"
+          mkdir "$RUNNER_TEMP/source" "$RUNNER_TEMP/receipt"
+          git archive "$APPROVED_SHA" | tar -x -C "$RUNNER_TEMP/source"
+          cd "$RUNNER_TEMP/source"
+          npm run build:site
+          test -s dist/index.html && test -s dist/_headers
+          (cd dist && find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum) > "$RUNNER_TEMP/receipt/dist.sha256"
+          npm install --prefix "$RUNNER_TEMP/cli" --no-audit --no-fund --save-exact wrangler@4.165.0
+
+      - name: Registrar producción anterior y enviar el SHA aprobado
+        shell: bash
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/source"
+          api="https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID:?}/pages/projects/$PROJECT"
+          auth="Authorization: Bearer ${CLOUDFLARE_API_TOKEN:?}"
+          prior=$(curl -fsS -H "$auth" "$api" | jq -er --arg name "$PROJECT" '
+            select(.success and .result.name == $name and .result.production_branch == "main")
+            | .result.canonical_deployment.id | strings | select(length > 0)')
+          receipt="$RUNNER_TEMP/receipt"
+          jq -n --arg sha "$APPROVED_SHA" --arg prior "$prior" --arg target "$TARGET" \
+            '{approved_sha:$sha, prior_production_id:$prior, target:$target}' > "$receipt/request.json"
+          echo "SHA \`$APPROVED_SHA\` · $TARGET · producción anterior \`$prior\`" >> "$GITHUB_STEP_SUMMARY"
+          branch="preview-${APPROVED_SHA:0:12}"
+          if [[ "$TARGET" == production ]]; then branch=main; fi
+          head=$(git ls-remote --exit-code "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" refs/heads/main | cut -f1)
+          test "$head" = "$APPROVED_SHA"
+          export WRANGLER_OUTPUT_FILE_PATH="$RUNNER_TEMP/wrangler.ndjson"
+          "$RUNNER_TEMP/cli/node_modules/.bin/wrangler" pages deploy dist \
+            --project-name "$PROJECT" --branch "$branch" --commit-hash "$APPROVED_SHA" --commit-dirty=false
+
+      - name: Recoger el ID devuelto por este envío
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          file="$RUNNER_TEMP/wrangler.ndjson"
+          if [[ ! -s "$file" ]]; then exit 0; fi
+          jq -sec --arg project "$PROJECT" '
+            map(select(.type == "pages-deploy-detailed" and .pages_project == $project))
+            | select(length == 1) | .[0]
+            | {id:.deployment_id, url, environment, sha:.deployment_trigger.metadata.commit_hash}
+            | select(.id | test("^[a-f0-9-]{36}$"))' "$file" > "$RUNNER_TEMP/receipt/deployment.json"
+          jq -r '"Pages `" + .id + "` · " + .url' "$RUNNER_TEMP/receipt/deployment.json" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Confirmar el deployment en Pages
+        shell: bash
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          set -euo pipefail
+          receipt="$RUNNER_TEMP/receipt"
+          id=$(jq -er --arg sha "$APPROVED_SHA" --arg env "$TARGET" \
+            'select(.sha == $sha and .environment == $env) | .id' "$receipt/deployment.json")
+          api="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/$PROJECT"
+          auth="Authorization: Bearer $CLOUDFLARE_API_TOKEN"
+          curl -fsS -H "$auth" "$api/deployments/$id" | jq -e --arg id "$id" --arg sha "$APPROVED_SHA" --arg env "$TARGET" '
+            .success and .result.id == $id and .result.environment == $env and
+            .result.deployment_trigger.metadata.commit_hash == $sha and
+            .result.latest_stage.name == "deploy" and .result.latest_stage.status == "success"'
+          expected=$(jq -r .prior_production_id "$receipt/request.json")
+          if [[ "$TARGET" == production ]]; then expected="$id"; fi
+          curl -fsS -H "$auth" "$api" | jq -e --arg id "$expected" '.success and .result.canonical_deployment.id == $id'
+
+      - name: Conservar manifiesto y recibo
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: pages-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/receipt/
+          if-no-files-found: warn
