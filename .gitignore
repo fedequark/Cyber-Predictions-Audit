@@ -127,6 +127,7 @@ site/*
 !.github/workflows/
 .github/workflows/*
 !.github/workflows/research.yml
+!.github/workflows/pages.yml
 
 dist/
 .wrangler/

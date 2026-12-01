@@ -2,7 +2,7 @@
 
 Material de investigación para **“¿Acertaron los escenarios del futuro cyber? Auditoría retrospectiva de predicciones explícitas en conferencias de ciberseguridad, 2005–2018”**.
 
-- **Sitio público:** [cpa.federicopacheco.com](https://cpa.federicopacheco.com/)
+- **Sitio público:** [cyberpredictionsaudit.org](https://cyberpredictionsaudit.org/) · [www.cyberpredictionsaudit.org](https://www.cyberpredictionsaudit.org/) · [cpa.federicopacheco.com](https://cpa.federicopacheco.com/)
 - **Alojamiento:** Cloudflare Pages (`cyber-predictions-audit`).
 - **Publicación vigente.** La adenda factual retrospectiva v2.4 se publicó el 29 de noviembre de 2026. El registro reúne las adendas en español e inglés y el suplemento reproducible. [DOI 10.5281/zenodo.24661785](https://doi.org/10.5281/zenodo.24661785) · [Registro público en Zenodo](https://zenodo.org/records/24661785)
 - **Análisis metodológico publicado:** v2.0 (13 de octubre de 2026), [español](https://doi.org/10.5281/zenodo.23342918) e [inglés](https://doi.org/10.5281/zenodo.23341844). Las versiones 1.5 y 1.6 se conservan como antecedentes.
@@ -119,11 +119,16 @@ El resultado se genera en `dist/` e incluye el sitio, los documentos, los CSV ca
 
 La foto HTTP del 15 de septiembre no se regenera en CI porque depende del estado mutable de sitios externos. Para crear una nueva observación fechada, ejecutar `python scripts/comprobar_enlaces_fuentes_v1_4.py` y revisar manualmente los fallos; una respuesta 200 no verifica el contenido.
 
-Para desplegar la salida estática en Cloudflare Pages:
+### Publicación manual en Cloudflare Pages
 
-```text
-npm run deploy:cloudflare
-```
+El proyecto de Direct Upload es `cyber-predictions-audit`. La entrada es un commit público de `main`. En un checkout limpio de ese SHA, con Node 24.18.0, `npm run build:site` produce `dist/` sin instalar dependencias del sitio. Los PDF y ZIP se consultan en los registros de Zenodo enlazados desde la web.
+
+1. Registrar el SHA completo, la aprobación para el destino elegido y la línea base de los tres hosts. Para dar acceso al workflow, los entornos de GitHub `pages-preview` y `pages-production` deben restringirse a `main` y tener aprobación del responsable. Usar la variable de entorno de GitHub Actions `CLOUDFLARE_ACCOUNT_ID` y el secreto `CLOUDFLARE_API_TOKEN` ya autorizados para Pages. Mantener el secreto limitado a esos entornos.
+2. En **Actions → Publicar CPA en Pages → Run workflow**, seleccionar la rama `main`, introducir el SHA aprobado y elegir el destino. Cada envío requiere su propia autorización. El workflow comprueba el SHA de la ejecución y la punta remota de `main`, compila desde Git en Ubuntu 24.04 y envía solo `dist/` con Wrangler 4.165.0.
+3. Para una **preview** autorizada, elegir `preview`. Abrir la URL inmutable del recibo y cotejar las rutas y los SHA-256 con `dist.sha256`. Pages consume `_headers` como configuración. Comprobar las seis cabeceras, la redirección de las rutas HTML, la respuesta 404, el selector ES/EN, los assets y los DOI. Contrastar los PDF y el ZIP de la adenda con las huellas del comprobante versionado. Comprobar que producción sigue en el ID anterior del recibo.
+4. Para **producción**, obtener el OK explícito para el SHA validado y ejecutar un nuevo despacho con `production`. El resumen y el artefacto de Actions registran el SHA, el ID anterior y el ID y la URL del nuevo deployment. Si la ejecución se interrumpe tras enviar, consultar Pages y el recibo antes de repetir. Conservar esos datos con el enlace al PR y al run.
+5. Tras publicar, verificar la URL inmutable y repetir la línea base en `cyberpredictionsaudit.org`, `www.cyberpredictionsaudit.org` y `cpa.federicopacheco.com`. Comparar bytes, selector ES/EN, DOI, cabeceras y cadenas de redirección. Registrar por separado el script de Cloudflare Insights y el bloque administrado de robots cuando aparezcan en los dominios personalizados.
+6. Si hace falta **revertir**, obtener autorización para el ID de producción anterior registrado. En el mismo proyecto, abrir **Deployments**, seleccionar ese deployment exitoso y elegir **Rollback to this deployment**. Confirmar el ID canónico en Pages y repetir las comprobaciones de los tres hosts frente a la línea base anterior.
 
 Para preparar la validación independiente:
 
